@@ -1,12 +1,12 @@
 {
-  "slug": "vn_long_thanh_sez_20261209",
-  "photo_url": "https://images.unsplash.com/photo-1749580869357-64f04a4dc48f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=85&w=1600",
-  "focus_y": 0.45,
-  "line1": "ロンタイン経済特区を承認",
-  "line2": "新空港と一体の開発へ",
-  "icon": "news",
-  "credit": "Photo by Thompson Le on Unsplash",
-  "layout": "gradient",
-  "force": true,
-  "tag": "NEWS"
+ "slug": "vn_long_thanh_sez_20261209",
+ "photo_url": "https://images.unsplash.com/photo-1749580869357-64f04a4dc48f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=85&w=1600",
+ "focus_y": 0.45,
+ "line1": "ロンタイン経済特区を承認",
+ "line2": "新空港と一体の開発へ",
+ "icon": "news",
+ "credit": "Photo by Thompson Le on Unsplash",
+ "layout": "topstrip",
+ "force": true,
+ "tag": "NEWS"
 }
