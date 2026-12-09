@@ -67,7 +67,10 @@ class Zoom:
         except urllib.error.HTTPError as e:
             msg = ""
             try:
-                msg = json.loads(e.read().decode()).get("message", "")
+                j = json.loads(e.read().decode())
+                msg = f'{j.get("code","")} {j.get("message","")}'
+                if j.get("errors"):
+                    msg += " " + "; ".join(f'{x.get("field","")}: {x.get("message","")}' for x in j["errors"])[:300]
             except Exception:
                 pass
             raise RuntimeError(f"{method} {path.split('?')[0]} -> HTTP {e.code} {msg}")
@@ -95,6 +98,25 @@ def inventory(z, host):
     json.dump(inv, open(os.path.join(OUT, "_inventory.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
 
+def copy_questions(z, src_id, wid):
+    q = z.call("GET", f"/webinars/{src_id}/registrants/questions")
+    std = [{"field_name": x["field_name"], "required": bool(x.get("required"))}
+           for x in q.get("questions", []) if x.get("field_name") not in ("first_name", "email")]
+    cus = []
+    for c in q.get("custom_questions", []):
+        item = {"title": c.get("title", "")[:200], "type": c.get("type", "short"), "required": bool(c.get("required"))}
+        if item["type"] != "short" and c.get("answers"):
+            item["answers"] = [a for a in c["answers"] if a][:50]
+        cus.append(item)
+    body = {"questions": std, "custom_questions": cus}
+    try:
+        z.call("PATCH", f"/webinars/{wid}/registrants/questions", body)
+    except RuntimeError:
+        # 標準質問だけ→カスタムだけ、の順に分けて再試行し、どちらが原因か分かるようにする
+        z.call("PATCH", f"/webinars/{wid}/registrants/questions", {"questions": std})
+        z.call("PATCH", f"/webinars/{wid}/registrants/questions", {"questions": std, "custom_questions": cus})
+
+
 def create(z, host, spec):
     res = {"slug": spec["slug"], "copied": [], "not_copied": []}
     src_id = pick_source(z, host, spec)
@@ -115,9 +137,7 @@ def create(z, host, spec):
     if src_id:
         # 登録フォームの質問
         try:
-            q = z.call("GET", f"/webinars/{src_id}/registrants/questions")
-            z.call("PATCH", f"/webinars/{wid}/registrants/questions",
-                   {"questions": q.get("questions", []), "custom_questions": q.get("custom_questions", [])})
+            copy_questions(z, src_id, wid)
             res["copied"].append("登録フォームの質問（標準・カスタム）")
         except Exception as e:
             res["not_copied"].append(f"登録フォームの質問: {e}")
@@ -177,7 +197,19 @@ def main():
         if os.path.exists(out) and not spec.get("force"):
             continue
         try:
-            r = create(z, host, spec)
+            if spec.get("repair_webinar_id"):
+                r = json.load(open(out, encoding="utf-8")) if os.path.exists(out) else {"slug": spec["slug"]}
+                wid = str(spec["repair_webinar_id"]); src = str(spec["copy_from_id"])
+                r["not_copied"] = [x for x in r.get("not_copied", []) if not x.startswith("登録フォームの質問")]
+                try:
+                    copy_questions(z, src, wid)
+                    r.setdefault("copied", []).append("登録フォームの質問（標準・カスタム）")
+                except Exception as e:
+                    r["not_copied"].insert(0, f"登録フォームの質問: {e}")
+                spec_done = dict(spec); spec_done.pop("repair_webinar_id"); spec_done.pop("force", None)
+                json.dump(spec_done, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+            else:
+                r = create(z, host, spec)
             log("created", spec["slug"])
         except Exception as e:
             r = {"slug": spec["slug"], "error": str(e)}

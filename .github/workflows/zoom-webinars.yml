@@ -24,5 +24,5 @@ jobs:
         run: |
           git config user.name "vietbiz-bot"
           git config user.email "vietbiz-bot@users.noreply.github.com"
-          git add zoom/out || true
+          git add zoom/out zoom/specs || true
           git diff --cached --quiet || (git commit -m "zoom webinar results" && git pull --rebase && git push)
