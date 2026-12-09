@@ -1,0 +1,22 @@
+name: fetch-photos
+on:
+  push:
+    paths: ["photos/queries.json", "tools/fetch_photos.py"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: fetch-photos
+  cancel-in-progress: false
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pillow
+      - run: python3 tools/fetch_photos.py
+      - run: |
+          git config user.name "vietbiz-bot"
+          git config user.email "vietbiz-bot@users.noreply.github.com"
+          git add photos
+          git diff --cached --quiet || (git commit -m "fetch candidate photos" && git pull --rebase && git push)
