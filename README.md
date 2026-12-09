@@ -1,4 +1,8 @@
 # vietbiz-assets
+
+- リポジトリ：`mhhatakoshi-sys/vietbiz-assets`（移管したら、ここを新しい OWNER/vietbiz-assets に書き換える）
+- 記事作成の手順は Claude のスキル `vietbiz-daily-articles` にある（このリポジトリには置かない）
+
 VietBiz（vietbiz.jp）記事用の画像置き場（公開）。WordPressは raw.githubusercontent.com のURLから画像を取り込む。
 
 - `specs/` サムネイルの指定（JSON）。pushするとGitHub Actionsが `thumbs/` に描画
