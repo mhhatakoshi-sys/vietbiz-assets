@@ -115,20 +115,20 @@ def speaker_img(spec, shape="circle"):
 
 
 def circle(img, spec, cx, cy, r, ring=8, ring_color=WHITE):
+    """講演者写真（角型）。旧来の円の位置・大きさに合わせ、幅1.6r×高さ2rの長方形で置く"""
+    w, h = int(r * 1.6), 2 * r
+    x0, y0 = cx - w // 2, cy - r
     d = ImageDraw.Draw(img)
     if ring:
-        d.ellipse((cx - r - ring, cy - r - ring, cx + r + ring, cy + r + ring), fill=ring_color)
-    ph = speaker_img(spec).resize((2 * r, 2 * r), Image.LANCZOS)
-    img.alpha_composite(ph, (cx - r, cy - r))
+        b = max(3, ring // 2)
+        d.rectangle((x0 - b, y0 - b, x0 + w + b - 1, y0 + h + b - 1), fill=ring_color)
+    ph = cover(speaker_img(spec, "rect").convert("RGB"), w, h, 0.15)
+    img.paste(ph, (x0, y0))
 
 
 def rect_photo(img, spec, box):
     x0, y0, x1, y1 = box
     ph = speaker_img(spec, "rect")
-    if ph.width == ph.height:  # 円形素材しかない場合は円で置く
-        r = min(x1 - x0, y1 - y0) // 2 - 10
-        circle(img, spec, (x0 + x1) // 2, (y0 + y1) // 2, r)
-        return
     ph = cover(ph.convert("RGB"), x1 - x0, y1 - y0, 0.2)
     img.paste(ph, (x0, y0))
 
@@ -298,7 +298,7 @@ def L_bigdate(spec, T):
     title_block(d, 380, 100, 650, spec, INK, 48, (80, 88, 104))
     circle(img, spec, 470, 560, 90, 0)
     d = ImageDraw.Draw(img)
-    d.ellipse((380, 470, 560, 650), outline=c2, width=5)
+    d.rectangle((394, 467, 546, 653), outline=c2, width=4)
     speaker_text(d, 590, 495, spec, INK, 450, 34, 20)
     return img
 

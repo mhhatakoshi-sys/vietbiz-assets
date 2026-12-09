@@ -113,12 +113,8 @@ def build(spec, out):
 
     # 講演者（円形写真＋右側の文字）
     sp = spec["speaker"]
-    ph = Image.open(os.path.join(A, f"speaker_{sp['id']}_circle.png")).convert("RGBA")
-    cx, cy, r = 561, 505, 157
-    ring = 8
-    d.ellipse((cx - r - ring, cy - r - ring, cx + r + ring, cy + r + ring), fill="white")
-    ph = ph.resize((2 * r, 2 * r), Image.LANCZOS)
-    img.alpha_composite(ph, (cx - r, cy - r))
+    import seminar_layouts as SL
+    SL.circle(img, spec, 575, 505, 157, 8, (255, 255, 255))
     d = ImageDraw.Draw(img)
     x0 = 745
     d.text((x0, 424), "講演者", font=f(24), fill="white")
