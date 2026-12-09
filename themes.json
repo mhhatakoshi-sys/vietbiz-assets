@@ -10,15 +10,15 @@
   },
   {
    "title": "ベトナムの駐在員事務所と現地法人の違い",
-   "status": null,
-   "post_id": null,
-   "date": null
+   "status": "draft",
+   "post_id": 86236,
+   "date": "2026-12-09"
   },
   {
    "title": "ベトナムの外国人労働許可証（ワークパーミット）実務",
-   "status": null,
-   "post_id": null,
-   "date": null
+   "status": "draft",
+   "post_id": 86238,
+   "date": "2026-12-09"
   },
   {
    "title": "ベトナムの移転価格税制｜日系企業の留意点",
@@ -183,5 +183,12 @@
    "date": null
   }
  ],
- "news_log": []
+ "news_log": [
+  {
+   "date": "2026-12-09",
+   "title": "ロンタイン経済特区｜政治局が承認、新空港と一体開発",
+   "post_id": 86239,
+   "source_url": "https://nhandan.vn/bo-chinh-tri-dong-y-chu-truong-thanh-lap-khu-kinh-te-dac-biet-long-thanh-thanh-pho-dong-nai-post1008318.html"
+  }
+ ]
 }
