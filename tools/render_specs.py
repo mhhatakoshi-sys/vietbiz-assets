@@ -16,5 +16,5 @@ for p in sorted(glob.glob(os.path.join(ROOT, "specs", "*.json"))):
         src = tempfile.mktemp(suffix=".jpg")
         req = urllib.request.Request(s["photo_url"], headers={"User-Agent": "vietbiz-thumb/1.0"})
         open(src, "wb").write(urllib.request.urlopen(req, timeout=60).read())
-    build(src, s["line1"], s["line2"], s.get("icon", "research"), out)
+    build(src, s["line1"], s["line2"], s.get("icon", "research"), out, focus_y=s.get("focus_y", 0.5))
     print("rendered", out)

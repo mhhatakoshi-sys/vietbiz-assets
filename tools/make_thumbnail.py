@@ -20,11 +20,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 
 
-def cover(img, w, h):
+def cover(img, w, h, focus_y=0.5):
     r = max(w / img.width, h / img.height)
     img = img.resize((math.ceil(img.width * r), math.ceil(img.height * r)), Image.LANCZOS)
     x = (img.width - w) // 2
-    y = (img.height - h) // 2
+    y = int((img.height - h) * focus_y)
     return img.crop((x, y, x + w, y + h))
 
 
@@ -115,8 +115,9 @@ def vn_flag_corner(img, band_top, band_h):
     d.polygon(pts, fill=(255, 221, 0))
 
 
-def build(photo, line1, line2, kind, out, logo=None):
-    bg = cover(Image.open(photo).convert("RGB"), W, H)
+def build(photo, line1, line2, kind, out, logo=None, focus_y=0.5):
+    """focus_y: 写真の縦の切り出し位置（0=上端, 1=下端）。主役が帯に隠れる時は小さくする。"""
+    bg = cover(Image.open(photo).convert("RGB"), W, H, focus_y)
     img = bg.convert("RGBA")
     band_top, band_h = int(H*.625), int(H*.25)
     ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
