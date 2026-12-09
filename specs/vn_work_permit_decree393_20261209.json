@@ -1,13 +1,11 @@
 {
  "slug": "vn_work_permit_decree393_20261209",
  "photo_url": "https://images.unsplash.com/photo-1509030450996-dd1a26dda07a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=85&w=1600",
- "focus_y": 0.4,
- "line1": "ベトナム\n労働許可証",
+ "focus_y": 0.6,
+ "line1": "ベトナム労働許可証",
  "line2": "政令393で変わった要件と手続",
  "icon": "people",
  "credit": "Photo by Minh Luu on Unsplash",
- "layout": "bignum",
- "force": true,
- "theme": "teal",
- "big": "393"
+ "layout": "gradient",
+ "tag": "REPORT"
 }
