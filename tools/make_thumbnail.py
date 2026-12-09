@@ -115,7 +115,7 @@ def vn_flag_corner(img, band_top, band_h):
     d.polygon(pts, fill=(255, 221, 0))
 
 
-LAYOUTS = ["band", "panel", "box", "gradient"]
+LAYOUTS = ["magazine", "diagonal", "panel", "box", "gradient", "band", "topstrip", "bignum"]
 NAVY = (24, 46, 92)
 RED = (218, 37, 29)
 YELLOW = (255, 221, 0)
@@ -316,21 +316,181 @@ def _layout_gradient(img, line1, line2, kind, tag=None):
     return img
 
 
-def build(photo, line1, line2, kind, out, logo=None, focus_y=0.5, layout="band", tag=None):
-    if layout != "panel":
+BLACK_FONT = "/usr/share/fonts/opentype/noto/NotoSansCJK-Black.ttc"
+SERIF_FONT = "/usr/share/fonts/opentype/noto/NotoSerifCJK-Bold.ttc"
+PAPER = (246, 243, 236)
+THEMES = {  # 背景色・アクセント色（カテゴリや日によって変える）
+    "navy": ((22, 42, 78), (232, 182, 60)),
+    "teal": ((14, 84, 88), (244, 196, 72)),
+    "green": ((28, 92, 62), (246, 206, 90)),
+    "wine": ((112, 28, 40), (246, 206, 90)),
+    "charcoal": ((36, 38, 44), (224, 64, 52)),
+}
+
+
+def fblack(size):
+    return ImageFont.truetype(BLACK_FONT, size, index=0)
+
+
+def fserif(size):
+    return ImageFont.truetype(SERIF_FONT, size, index=0)
+
+
+def _wrap_font(d, text, mk, max_w, start, min_size, max_lines):
+    if "\n" in text:  # 改行位置の指定があればそれに従う
+        lines = [l for l in text.split("\n") if l][:max_lines]
+        for size in range(start, min_size - 1, -2):
+            f = mk(size)
+            if all(d.textlength(l, font=f) <= max_w for l in lines):
+                return f, lines
+        return mk(min_size), lines
+    for size in range(start, min_size - 1, -2):
+        f = mk(size)
+        lines = _wrap(d, text, f, max_w, max_lines)
+        if lines and all(d.textlength(l, font=f) <= max_w for l in lines):
+            return f, lines
+    f = mk(min_size)
+    return f, _wrap(d, text, f, max_w, max_lines) or [text]
+
+
+def _pill(d, x, y, text, bg, fg="white", size=24):
+    f = font(size)
+    w = d.textlength(text, font=f)
+    d.rounded_rectangle((x, y, x + w + 36, y + size + 18), radius=(size + 18)//2, fill=bg)
+    d.text((x + 18, y + (size + 18)//2), text, font=f, fill=fg, anchor="lm")
+    return x + w + 36
+
+
+def _layout_magazine(photo_img, line1, line2, kind, tag=None, theme="navy"):
+    """型E：紙色の地＋右に額装した写真＋左に濃紺の極太見出し（雑誌の扉風）。ロゴは左下。"""
+    base, acc = THEMES.get(theme, THEMES["navy"])
+    img = Image.new("RGBA", (W, H), PAPER + (255,))
+    pw, ph = int(W*.46), int(H*.74)
+    px, py = W - pw - 70, (H - ph)//2
+    d = ImageDraw.Draw(img)
+    d.rectangle((px + 22, py + 22, px + pw + 22, py + ph + 22), fill=acc)  # ずらした色面
+    ph_img = cover(photo_img, pw, ph).convert("RGBA")
+    img.alpha_composite(ph_img, (px, py))
+    d = ImageDraw.Draw(img)
+    lx, max_w = 70, px - 70 - 56
+    y = 120
+    _pill(d, lx, y, tag or ("NEWS" if kind == "news" else "VIETNAM BUSINESS"), base)
+    y += 84
+    f1, l1 = _wrap_font(d, line1, fblack, max_w, 76, 46, 3)
+    for ln in l1:
+        d.text((lx, y), ln, font=f1, fill=base); y += int(f1.size*1.22)
+    y += 34
+    d.rectangle((lx, y, lx + 90, y + 7), fill=RED); y += 38
+    f2, l2 = _wrap_font(d, line2, font, max_w, 36, 26, 2)
+    for ln in l2:
+        d.text((lx, y), ln, font=f2, fill=(84, 88, 98)); y += int(f2.size*1.45)
+    _logo(img, None, x_right=70 + int(W*.17), y=H - 40 - 60, width=int(W*.17))
+    return img
+
+
+def _layout_bignum(photo_img, line1, line2, kind, big=None, theme="teal"):
+    """型F：単色の地に大きな数字・キーワード（spec の big）＋円形の写真。ロゴは左上。"""
+    base, acc = THEMES.get(theme, THEMES["teal"])
+    img = Image.new("RGBA", (W, H), base + (255,))
+    d = ImageDraw.Draw(img)
+    # 円形写真（右側中央）
+    r = 230
+    cx, cy = W - 70 - r, H//2 + 40
+    circ = cover(photo_img, 2*r, 2*r).convert("RGBA")
+    m = Image.new("L", (2*r, 2*r), 0); ImageDraw.Draw(m).ellipse((0, 0, 2*r - 1, 2*r - 1), fill=255)
+    d.ellipse((cx - r - 12, cy - r - 12, cx + r + 12, cy + r + 12), fill=acc)
+    img.paste(circ, (cx - r, cy - r), m)
+    d = ImageDraw.Draw(img)
+    max_w = cx - r - 12 - 64 - 50
+    big = big or line1[:4]
+    fb = fserif(220)
+    while d.textlength(big, font=fb) > max_w and fb.size > 90:
+        fb = fserif(fb.size - 8)
+    f1, l1 = _wrap_font(d, line1, fblack, max_w, 54, 36, 2)
+    f2, l2 = _wrap_font(d, line2, font, max_w, 32, 24, 2)
+    block = int(fb.size*1.05) + 56 + len(l1)*int(f1.size*1.25) + 14 + len(l2)*int(f2.size*1.45)
+    y = max(140, (H - block)//2 + 30)
+    d.text((64, y - int(fb.size*0.12)), big, font=fb, fill=acc)
+    y += int(fb.size*1.18) + 26
+    d.rectangle((68, y, 68 + 80, y + 7), fill=acc); y += 36
+    for ln in l1:
+        d.text((68, y), ln, font=f1, fill="white"); y += int(f1.size*1.25)
+    y += 14
+    for ln in l2:
+        d.text((68, y), ln, font=f2, fill=(214, 226, 228)); y += int(f2.size*1.45)
+    _logo(img, None, x_right=64 + int(W*.17), y=44, width=int(W*.17))
+    return img
+
+
+def _layout_topstrip(photo_img, line1, line2, kind, tag=None, focus_y=0.5):
+    """型G：写真の上部に白い帯、濃紺の見出しを上に置く（新聞の見出し風）。ロゴは右下。"""
+    img = cover(photo_img, W, H, focus_y).convert("RGBA")
+    sh = int(H*.40)
+    ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(ov).rectangle((0, 0, W, sh), fill=(255, 255, 255, 246))
+    img = Image.alpha_composite(img, ov)
+    d = ImageDraw.Draw(img)
+    d.rectangle((0, sh, W, sh + 10), fill=RED)
+    lx, max_w = 64, W - 128
+    line1, line2 = line1.replace("\n", ""), line2.replace("\n", "")
+    tagtxt = tag or ("BREAKING" if kind == "news" else "REPORT")
+    _pill(d, lx, 40, tagtxt, RED)
+    f1, l1 = _wrap_font(d, line1, fblack, max_w, 70, 46, 1)
+    d.text((lx, 104), l1[0], font=f1, fill=NAVY)
+    f2 = fit_font(d, line2, max_w, 40, min_size=28)
+    d.text((lx, 104 + f1.size + 22), line2, font=f2, fill=(70, 78, 92))
+    _logo(img, None, x_right=W - 40, y=H - 40 - 64, width=int(W*.19))
+    return img
+
+
+def _layout_diagonal(photo_img, line1, line2, kind, theme="green", focus_y=0.5):
+    """型H：左に写真、右に斜めに切った色面＋白の見出し。ロゴは左下。"""
+    base, acc = THEMES.get(theme, THEMES["green"])
+    img = cover(photo_img, W, H, focus_y).convert("RGBA")
+    ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    od = ImageDraw.Draw(ov)
+    x0 = int(W*.40)
+    od.polygon([(x0 + 140, 0), (W, 0), (W, H), (x0 - 40, H)], fill=base + (247,))
+    od.polygon([(x0 + 110, 0), (x0 + 140, 0), (x0 - 40, H), (x0 - 70, H)], fill=acc + (255,))
+    img = Image.alpha_composite(img, ov)
+    d = ImageDraw.Draw(img)
+    lx = x0 + 130
+    max_w = W - lx - 60
+    f1, l1 = _wrap_font(d, line1, fblack, max_w, 70, 44, 3)
+    f2, l2 = _wrap_font(d, line2, font, max_w, 36, 26, 2)
+    block = len(l1)*int(f1.size*1.24) + 30 + len(l2)*int(f2.size*1.45)
+    y = (H - block)//2
+    for ln in l1:
+        d.text((lx, y), ln, font=f1, fill="white"); y += int(f1.size*1.24)
+    y += 26
+    d.rectangle((lx, y, lx + 80, y + 7), fill=acc); y += 38
+    for ln in l2:
+        d.text((lx, y), ln, font=f2, fill=(228, 236, 230)); y += int(f2.size*1.45)
+    _logo(img, None, x_right=40 + int(W*.18), y=H - 40 - 64, width=int(W*.18))
+    return img
+
+
+def build(photo, line1, line2, kind, out, logo=None, focus_y=0.5, layout="band", tag=None, big=None, theme=None):
+    """focus_y: 写真の縦の切り出し位置（0=上端, 1=下端）。
+    layout: band / panel / box / gradient（写真全面系）、magazine / bignum / topstrip / diagonal（構成を変えた型）"""
+    if layout not in ("panel", "magazine", "bignum", "diagonal", "topstrip"):
         line1, line2 = line1.replace("\n", ""), line2.replace("\n", "")
-    """focus_y: 写真の縦の切り出し位置（0=上端, 1=下端）。主役が文字に隠れる時は調整する。
-    layout: band（下部帯）/ panel（左パネル）/ box（白カード）/ gradient（グラデーション＋左揃え）"""
-    bg = cover(Image.open(photo).convert("RGB"), W, H, focus_y)
-    img = bg.convert("RGBA")
+    src = Image.open(photo).convert("RGB")
+    img = cover(src, W, H, focus_y).convert("RGBA")
     if layout == "panel":
-        # 写真は右半分に寄せて見せる
-        img = cover(Image.open(photo).convert("RGB"), W, H, focus_y).convert("RGBA")
         img = _layout_panel(img, line1, line2, kind)
     elif layout == "box":
         img = _layout_box(img, line1, line2, kind)
     elif layout == "gradient":
         img = _layout_gradient(img, line1, line2, kind, tag)
+    elif layout == "magazine":
+        img = _layout_magazine(src, line1, line2, kind, tag, theme or "navy")
+    elif layout == "bignum":
+        img = _layout_bignum(src, line1, line2, kind, big, theme or "teal")
+    elif layout == "topstrip":
+        img = _layout_topstrip(src, line1, line2, kind, tag, focus_y)
+    elif layout == "diagonal":
+        img = _layout_diagonal(src, line1, line2, kind, theme or "green", focus_y)
     else:
         img = _layout_band(img, line1, line2, kind)
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
@@ -346,7 +506,7 @@ if __name__ == "__main__":
     ap.add_argument("--icon", default="research")
     ap.add_argument("--out", required=True)
     ap.add_argument("--logo")
-    ap.add_argument("--layout", default="band", choices=["band", "panel", "box", "gradient"])
+    ap.add_argument("--layout", default="band", choices=LAYOUTS)
     ap.add_argument("--focus-y", type=float, default=0.5)
     a = ap.parse_args()
     print(build(a.photo, a.line1, a.line2, a.icon, a.out, a.logo, a.focus_y, a.layout))
