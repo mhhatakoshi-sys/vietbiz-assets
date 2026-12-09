@@ -8,5 +8,6 @@
  "credit": "Photo by Thompson Le on Unsplash",
  "layout": "topstrip",
  "force": true,
- "tag": "NEWS"
+ "tag": "NEWS",
+ "rev": 2
 }
