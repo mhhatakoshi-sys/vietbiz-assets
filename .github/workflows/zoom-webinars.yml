@@ -1,7 +1,7 @@
 name: zoom-webinars
 on:
   push:
-    paths: ["zoom/specs/**.json"]
+    paths: ["zoom/specs/**.json", "zoom/ping.txt"]
   workflow_dispatch:
 permissions:
   contents: write
