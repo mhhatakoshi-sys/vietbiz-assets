@@ -63,6 +63,27 @@ def bgphoto(spec, w=W, h=H):
     return cover(Image.open(os.path.join(ROOT, spec["bg"])).convert("RGB"), w, h, spec.get("focus_y", 0.5))
 
 
+def tint(spec, w, h, color, alpha, bright=0.75, sat=0.55, fy=None):
+    """テーマ写真をブランド色で覆う（文字の可読性確保）。写真が無ければ単色。"""
+    ph = bgphoto(spec, w, h) if fy is None else (cover(Image.open(os.path.join(ROOT, spec["bg"])).convert("RGB"), w, h, fy) if spec.get("bg") else None)
+    if ph is None:
+        return Image.new("RGBA", (w, h), color + (255,))
+    ph = ImageEnhance.Brightness(ImageEnhance.Color(ph).enhance(sat)).enhance(bright).convert("RGBA")
+    ph.alpha_composite(Image.new("RGBA", (w, h), color + (alpha,)))
+    return ph
+
+
+def hfade(w, h, color, a0, a1, x0=0.0, x1=1.0):
+    """左→右で不透明度が変わる色レイヤー"""
+    ov = Image.new("RGBA", (w, h), color + (0,))
+    al = Image.new("L", (w, 1))
+    for x in range(w):
+        t = min(1, max(0, (x / w - x0) / max(1e-6, x1 - x0)))
+        al.putpixel((x, 0), int(a0 + (a1 - a0) * t))
+    ov.putalpha(al.resize((w, h)))
+    return ov
+
+
 def person(img, spec, cx, bottom, height, shadow=0, maxw=None):
     p = Image.open(os.path.join(A, f"speaker_{spec['speaker']['id']}_cut.png")).convert("RGBA")
     r = height / p.height
@@ -135,9 +156,8 @@ def date_line(d, x, y, spec, c, size=40):
 # ─────────── 10 layouts ───────────
 
 def navy(spec):
-    img = Image.new("RGBA", (W, H), NAVY + (255,))
-    gl = Image.new("L", (W, H), 0); ImageDraw.Draw(gl).ellipse((560, 120, 1120, 680), fill=150)
-    img.alpha_composite(Image.composite(Image.new("RGBA", (W, H), BLUE + (255,)), Image.new("RGBA", (W, H), (0, 0, 0, 0)), gl.filter(ImageFilter.GaussianBlur(90))))
+    img = tint(spec, W, H, NAVY, 40, 0.85, 0.7)
+    img.alpha_composite(hfade(W, H, NAVY, 240, 30, 0.38, 0.78))
     d = ImageDraw.Draw(img)
     kicker(d, M, M, SKY)
     y = title(d, M, 112, 560, spec, WHITE, (190, 205, 230), 54)
@@ -153,7 +173,8 @@ def navy(spec):
 def block(spec):
     img = Image.new("RGBA", (W, H), WHITE + (255,))
     d = ImageDraw.Draw(img)
-    d.rectangle((640, 0, W, H), fill=BLUE)
+    img.paste(tint(spec, W - 640, H, BLUE, 70, 0.9, 0.75), (640, 0))
+    d = ImageDraw.Draw(img)
     d.rectangle((640, 0, 652, H), fill=SKY)
     kicker(d, M, M, BLUE)
     title(d, M, 112, 540, spec, NAVY, GREY, 50)
@@ -170,11 +191,11 @@ def block(spec):
 
 def photo(spec):
     bg = bgphoto(spec) or grad(W, H, NAVY, BLUE)
-    bg = ImageEnhance.Color(bg).enhance(0.6)
+    bg = ImageEnhance.Color(bg).enhance(0.8)
     img = bg.convert("RGBA")
     ov = Image.new("RGBA", (W, H)); px = ov.load()
     for x in range(W):
-        a = int(250 - 170 * max(0, (x - 380)) / 700)
+        a = max(20, int(245 - 225 * max(0, (x - 400)) / 400))
         for y in range(H): px[x, y] = NAVY + (a,)
     img.alpha_composite(ov)
     d = ImageDraw.Draw(img)
@@ -192,7 +213,7 @@ def photo(spec):
 def split(spec):
     img = Image.new("RGBA", (W, H), PALE + (255,))
     d = ImageDraw.Draw(img)
-    d.rectangle((0, 0, W, 300), fill=NAVY)
+    img.paste(tint(spec, W, 300, NAVY, 140, 0.8, 0.7), (0, 0)); d = ImageDraw.Draw(img)
     kicker(d, M, M - 8, SKY)
     title(d, M, 96, 600, spec, WHITE, (190, 205, 230), 46, sub=0) if False else None
     ls = spec["lines"]; n = spec.get("main_lines", 1)
@@ -223,7 +244,8 @@ def bigdate(spec):
     d.text((bx, 466), f"{dow}（{jdow}）", font=jf(26, "bold"), fill=NAVY)
     times(d, M, 556, spec, INK, GREY)
     logos(img, M, H - M - 14, 220, NAVY)
-    d.ellipse((700, 170, 1080, 550), fill=PALE)
+    cm = Image.new("L", (380, 380), 0); ImageDraw.Draw(cm).ellipse((0, 0, 379, 379), fill=255)
+    img.paste(tint(spec, 380, 380, BLUE, 50, 0.95, 0.8), (700, 170), cm); d = ImageDraw.Draw(img)
     person(img, spec, 880, H, 600, maxw=400)
     d = ImageDraw.Draw(img)
     d.rectangle((640, 610, 1000, 690), fill=NAVY)
@@ -232,7 +254,8 @@ def bigdate(spec):
 
 
 def band(spec):
-    img = Image.new("RGBA", (W, H), PALE + (255,))
+    img = tint(spec, W, H, PALE, 120, 1.05, 0.6)
+    img.alpha_composite(hfade(W, H, PALE, 245, 40, 0.4, 0.78))
     d = ImageDraw.Draw(img)
     d.rectangle((0, 470, W, H), fill=NAVY)
     kicker(d, M, M, BLUE)
@@ -250,8 +273,9 @@ def arch(spec):
     img = Image.new("RGBA", (W, H), (246, 244, 239) + (255,))
     d = ImageDraw.Draw(img)
     x0, x1 = 670, 1030
-    d.rectangle((x0, 260, x1, H), fill=BLUE)
-    d.ellipse((x0, 80, x1, 440), fill=BLUE)
+    am = Image.new("L", (x1 - x0, H - 80), 0); ad = ImageDraw.Draw(am)
+    ad.rectangle((0, 180, x1 - x0, H - 80), fill=255); ad.ellipse((0, 0, x1 - x0, 360), fill=255)
+    img.paste(tint(spec, x1 - x0, H - 80, BLUE, 60, 0.9, 0.8), (x0, 80), am); d = ImageDraw.Draw(img)
     kicker(d, M, M, BLUE)
     title(d, M, 112, 560, spec, NAVY, GREY, 50, k="serif", lh=1.35)
     date_line(d, M, 476, spec, NAVY, 42)
@@ -270,7 +294,8 @@ def stripe(spec):
     for i in range(-H, W, 26): od.line((i, H, i + H, 0), fill=(255, 255, 255, 14), width=2)
     img.alpha_composite(ov)
     d = ImageDraw.Draw(img)
-    d.polygon([(600, 0), (W, 0), (W, H), (420, H)], fill=BLUE)
+    pm = Image.new("L", (W, H), 0); ImageDraw.Draw(pm).polygon([(600, 0), (W, 0), (W, H), (420, H)], fill=255)
+    img.paste(tint(spec, W, H, BLUE, 50, 0.9, 0.8), (0, 0), pm); d = ImageDraw.Draw(img)
     d.line((600, 0, 420, H), fill=GOLD, width=4)
     kicker(d, M, M, GOLD)
     y = title(d, M, 112, 470, spec, WHITE, (200, 212, 235), 50)
@@ -284,7 +309,8 @@ def stripe(spec):
 
 
 def gradient(spec):
-    img = grad(W, H, (0, 56, 150), (40, 150, 230), 0.25).convert("RGBA")
+    img = tint(spec, W, H, (0, 70, 170), 50, 0.85, 0.7)
+    img.alpha_composite(hfade(W, H, (0, 56, 150), 235, 40, 0.38, 0.8))
     ov = Image.new("RGBA", (W, H)); od = ImageDraw.Draw(ov)
     od.ellipse((620, 60, 1180, 620), outline=(255, 255, 255, 50), width=2)
     od.ellipse((700, 140, 1100, 540), outline=(255, 255, 255, 35), width=2)
@@ -313,7 +339,7 @@ def editorial(spec):
     d.text((M, 492), "開催日時", font=jf(18, "bold"), fill=BLUE)
     date_line(d, M, 520, spec, INK, 38)
     times(d, M, 576, spec, INK, GREY, 22)
-    pb = Image.new("RGBA", (360, 560), PALE + (255,)); img.alpha_composite(pb, (W - M - 360, 124))
+    img.paste(tint(spec, 360, 560, BLUE, 40, 1.0, 0.8), (W - M - 360, 124))
     person(img, spec, W - M - 180, 684, 540, maxw=350)
     d = ImageDraw.Draw(img)
     d.rectangle((W - M - 360, 612, W - M, 684), fill=NAVY)
