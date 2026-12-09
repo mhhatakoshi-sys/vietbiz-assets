@@ -3,10 +3,10 @@
  "copied": [
   "基本設定（登録制・承認・通知・録画・Q&A等）",
   "終了後アンケート",
-  "パネリスト 2名（直近と同じ）"
+  "パネリスト 2名（直近と同じ）",
+  "登録フォームの質問（標準・カスタム）"
  ],
  "not_copied": [
-  "登録フォームの質問: PATCH /webinars/81123865433/registrants/questions -> HTTP 400 ",
   "登録ページのバナー・ロゴ・講演者紹介、ソース追跡リンクはAPI非対応のため手作業（マニュアル設定1・6）"
  ],
  "copied_from": {
@@ -17,5 +17,5 @@
  "registration_url": "https://us06web.zoom.us/webinar/register/WN_OB-UeseQQlqZg_o-UOHLbw",
  "topic": "ベトナムの介護市場はまだ早いのか？ ― 在宅支援・デイサービス・見守りで今から始める市場開拓",
  "start_time": "2027-01-15T06:00:00Z",
- "updated_at": "2026-12-09T01:53:55+00:00"
+ "updated_at": "2026-12-09T01:55:37+00:00"
 }
