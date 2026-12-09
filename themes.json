@@ -1,0 +1,187 @@
+{
+ "_説明": "VietBiz毎日記事のテーマ管理。priority（追加テーマ）を先に、上から順に処理する。statusがnullのものが未着手。書いたら status='draft'、post_id、date を入れる。公開されたら status='published'。titleは仮題（実際のタイトルは記事作成時に調整）。",
+ "priority": [],
+ "regular": [
+  {
+   "title": "ベトナム法人設立の新ルール｜改正投資法で変わった手続と期間",
+   "status": "done",
+   "post_id": 86226,
+   "date": "2026-12-09"
+  },
+  {
+   "title": "ベトナムの駐在員事務所と現地法人の違い",
+   "status": null,
+   "post_id": null,
+   "date": null
+  },
+  {
+   "title": "ベトナムの外国人労働許可証（ワークパーミット）実務",
+   "status": null,
+   "post_id": null,
+   "date": null
+  },
+  {
+   "title": "ベトナムの移転価格税制｜日系企業の留意点",
+   "status": null,
+   "post_id": null,
+   "date": null
+  },
+  {
+   "title": "ベトナムの個人情報保護法｜日系企業の対応ポイント",
+   "status": null,
+   "post_id": null,
+   "date": null
+  },
+  {
+   "title": "ベトナムの工業団地の選び方｜北部・中部・南部比較",
+   "status": null,
+   "post_id": null,
+   "date": null
+  },
+  {
+   "title": "ベトナムM&Aのスキーム比較｜株式譲渡・増資・事業譲渡",
+   "status": null,
+   "post_id": null,
+   "date": null
+  },
+  {
+   "title": "ベトナム企業のバリュエーションの実務",
+   "status": null,
+   "post_id": null,
+   "date": null
+  },
+  {
+   "title": "ベトナムM&A後のPMI｜失敗しやすい論点",
+   "status": null,
+   "post_id": null,
+   "date": null
+  },
+  {
+   "title": "ベトナム財閥（コングロマリット）と日系企業の提携",
+   "status": null,
+   "post_id": null,
+   "date": null
+  },
+  {
+   "title": "ベトナムのEC市場｜主要プラットフォームと参入方法",
+   "status": null,
+   "post_id": null,
+   "date": null
+  },
+  {
+   "title": "ベトナムのコンビニ・ミニスーパー市場",
+   "status": null,
+   "post_id": null,
+   "date": null
+  },
+  {
+   "title": "ベトナムの化粧品市場｜規制と販路",
+   "status": null,
+   "post_id": null,
+   "date": null
+  },
+  {
+   "title": "ベトナムの健康食品・サプリメント市場",
+   "status": null,
+   "post_id": null,
+   "date": null
+  },
+  {
+   "title": "ベトナムの自動車・二輪部品市場",
+   "status": null,
+   "post_id": null,
+   "date": null
+  },
+  {
+   "title": "ベトナムの水処理・上下水道市場",
+   "status": null,
+   "post_id": null,
+   "date": null
+  },
+  {
+   "title": "ベトナムの廃棄物処理・リサイクル市場",
+   "status": null,
+   "post_id": null,
+   "date": null
+  },
+  {
+   "title": "ベトナムの冷凍・コールドチェーン物流",
+   "status": null,
+   "post_id": null,
+   "date": null
+  },
+  {
+   "title": "ベトナムの教育・日本語教育市場",
+   "status": null,
+   "post_id": null,
+   "date": null
+  },
+  {
+   "title": "ベトナムの介護・高齢化市場",
+   "status": null,
+   "post_id": null,
+   "date": null
+  },
+  {
+   "title": "ベトナムの太陽光・屋根置きソーラー市場",
+   "status": null,
+   "post_id": null,
+   "date": null
+  },
+  {
+   "title": "ベトナムの農業機械・スマート農業",
+   "status": null,
+   "post_id": null,
+   "date": null
+  },
+  {
+   "title": "ベトナムの水産加工・輸出市場",
+   "status": null,
+   "post_id": null,
+   "date": null
+  },
+  {
+   "title": "ベトナム人材の採用チャネル比較",
+   "status": null,
+   "post_id": null,
+   "date": null
+  },
+  {
+   "title": "ベトナムの給与水準と賃金体系の作り方",
+   "status": null,
+   "post_id": null,
+   "date": null
+  },
+  {
+   "title": "ベトナムでの代理店選定と契約の注意点",
+   "status": null,
+   "post_id": null,
+   "date": null
+  },
+  {
+   "title": "ベトナム向け輸出の基本｜HSコード・関税・原産地証明",
+   "status": null,
+   "post_id": null,
+   "date": null
+  },
+  {
+   "title": "ベトナムの展示会活用法｜主要展示会と出展のコツ",
+   "status": null,
+   "post_id": null,
+   "date": null
+  },
+  {
+   "title": "ベトナム市場調査の進め方｜デスク調査とヒアリング",
+   "status": null,
+   "post_id": null,
+   "date": null
+  },
+  {
+   "title": "ベトナムの商習慣｜商談・契約・支払いの実務",
+   "status": null,
+   "post_id": null,
+   "date": null
+  }
+ ],
+ "news_log": []
+}
