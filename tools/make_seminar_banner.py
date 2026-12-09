@@ -15,6 +15,7 @@ spec例:
    "speaker": {"id": "saito", "name": "齊藤 大将", "org": "ONE-VALUE(株)", "role": "ベトナム専門コンサルタント"}}
 """
 import json, math, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image, ImageDraw, ImageEnhance, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -77,6 +78,12 @@ def flag(img, x, y, kind, w=34, h=23):
 
 
 def build(spec, out):
+    lay = spec.get("layout", "classic")
+    if lay != "classic":
+        import seminar_layouts as SL
+        img = SL.LAYOUTS[lay](spec, SL.THEMES[spec.get("theme", "navy")])
+        img.convert("RGB").save(out, "JPEG", quality=92)
+        return out
     bg = cover(Image.open(os.path.join(ROOT, spec["bg"])).convert("RGB"))
     bg = ImageEnhance.Color(bg).enhance(0.85)
     bg = ImageEnhance.Brightness(bg).enhance(0.62)
