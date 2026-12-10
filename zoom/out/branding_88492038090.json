@@ -1,0 +1,22 @@
+{
+ "wallpaper": {
+  "id": "q_1psdLFQhqLVO8IT2OgWQ"
+ },
+ "virtual_backgrounds": [
+  {
+   "id": "HCF0-gW5TNSkYT6ifQac0Q",
+   "name": "オンライン背景.png",
+   "is_default": true
+  }
+ ],
+ "name_tags": [
+  {
+   "id": "zoom_default_id",
+   "name": "Zoom default",
+   "background_color": "ffffff",
+   "text_color": "222230",
+   "accent_color": "0e72ed",
+   "is_default": false
+  }
+ ]
+}
