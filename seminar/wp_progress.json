@@ -1,0 +1,35 @@
+{
+ "note": "セミナーページ作成の進捗（WPVibe上限で中断）。WP-CLIエミュレーターは post create で --post_name / --meta_input 非対応。メタは post meta update か、承認制の db query（INSERT一括）で入れる。",
+ "existing_drafts": {
+  "2": 86230,
+  "3": 86286
+ },
+ "media": {
+  "4": {
+   "banner": 86288,
+   "eyecatch": 86289
+  },
+  "5": {
+   "banner": 86290,
+   "eyecatch": 86291
+  },
+  "6": {
+   "banner": 86292,
+   "eyecatch": 86293
+  },
+  "7": {
+   "banner": 86294,
+   "eyecatch": 86295
+  }
+ },
+ "pending_upload": [
+  "8",
+  "9",
+  "10",
+  "11",
+  "12",
+  "13",
+  "14"
+ ],
+ "pages_created": {}
+}
