@@ -1,0 +1,37 @@
+{
+ "wallpaper": {
+  "ok": false,
+  "error": "POST /webinars/81123865433/branding/wallpaper -> HTTP 400 4711 Invalid access token, does not contain scopes:[webinar:write:branding_wallpaper:admin, webinar:write:branding_wallpaper]."
+ },
+ "virtual_background": {
+  "ok": true,
+  "resp": {
+   "id": "Q1amLBoZQy6siwxoBPxYkA",
+   "name": "vn_elderly_care_market_270115_vbg.jpg",
+   "type": "image",
+   "is_default": false,
+   "size": 164436
+  },
+  "default": true
+ },
+ "after": {
+  "wallpaper": {},
+  "virtual_backgrounds": [
+   {
+    "id": "Q1amLBoZQy6siwxoBPxYkA",
+    "name": "vn_elderly_care_market_270115_vbg.jpg",
+    "is_default": true
+   }
+  ],
+  "name_tags": [
+   {
+    "id": "zoom_default_id",
+    "name": "Zoom default",
+    "background_color": "ffffff",
+    "text_color": "222230",
+    "accent_color": "0e72ed",
+    "is_default": false
+   }
+  ]
+ }
+}
