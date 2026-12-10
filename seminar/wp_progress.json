@@ -20,16 +20,54 @@
   "7": {
    "banner": 86294,
    "eyecatch": 86295
+  },
+  "8": {
+   "banner": 86299,
+   "eyecatch": 86300
+  },
+  "9": {
+   "banner": 86301,
+   "eyecatch": 86302
+  },
+  "10": {
+   "banner": 86303,
+   "eyecatch": 86304
+  },
+  "11": {
+   "banner": 86305,
+   "eyecatch": 86306
+  },
+  "12": {
+   "banner": 86307,
+   "eyecatch": 86308
+  },
+  "13": {
+   "banner": 86309,
+   "eyecatch": 86310
+  },
+  "14": {
+   "banner": 86311,
+   "eyecatch": 86312
   }
  },
- "pending_upload": [
-  "8",
-  "9",
-  "10",
-  "11",
-  "12",
-  "13",
-  "14"
- ],
- "pages_created": {}
+ "pending_upload": [],
+ "pages_created": {
+  "4": 86313,
+  "5": 86314,
+  "6": 86315,
+  "7": 86316,
+  "8": 86317,
+  "9": 86318,
+  "10": 86319,
+  "11": 86320,
+  "12": 86321,
+  "13": 86322,
+  "14": 86323
+ },
+ "pending_sql_approval": {
+  "A_slugs": "op_d56a68da54b24729",
+  "B_meta": "op_fb9dda924097472e",
+  "C_terms": "op_f42681c2bea24c94"
+ },
+ "note2": "ページ本文の下書きは作成済み。スラッグ・メタ・カテゴリは承認待ちSQL（seminar/sql_*.txt）。承認後に post meta list で確認。"
 }
