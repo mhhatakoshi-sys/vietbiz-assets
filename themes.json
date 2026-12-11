@@ -34,15 +34,15 @@
   },
   {
    "title": "ベトナムの工業団地の選び方｜北部・中部・南部比較",
-   "status": null,
-   "post_id": null,
-   "date": null
+   "status": "draft",
+   "post_id": 86348,
+   "date": "2026-12-11"
   },
   {
    "title": "ベトナムM&Aのスキーム比較｜株式譲渡・増資・事業譲渡",
-   "status": null,
-   "post_id": null,
-   "date": null
+   "status": "draft",
+   "post_id": 86352,
+   "date": "2026-12-11"
   },
   {
    "title": "ベトナム企業のバリュエーションの実務",
@@ -195,6 +195,12 @@
    "title": "ベトナム外資誘致｜首相が示した三つの転換",
    "post_id": 86280,
    "source_url": "https://baochinhphu.vn/thu-tuong-thuc-hien-3-chuyen-doi-voi-dau-tu-nuoc-ngoai-va-thao-go-triet-de-vuong-mac-cho-nha-dau-tu-102261209115617029.htm"
+  },
+  {
+   "date": "2026-12-11",
+   "title": "ベトナム建設入札｜建設省が施工者選定と契約管理を強化",
+   "post_id": 86350,
+   "source_url": "https://caa.gov.vn/van-ban/08-ct-bxd-33119.htm"
   }
  ]
 }
